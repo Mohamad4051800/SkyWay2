@@ -8,6 +8,7 @@ using Skyway2.Common;
 using Skyway2.Dtos;
 using Skyway2.Entities;
 using Skyway2.InterFaces;
+using Skyway2.Services;
 
 namespace Skyway2.Repositories;
 
@@ -15,7 +16,8 @@ public class AuthRepository(
     AppDbContext _context,
     UserManager<ApplicationUser> _userManager,
     RoleManager<IdentityRole> _roleManager,
-    IConfiguration _configuration) : IAuthRepository
+    IConfiguration _configuration,
+    IEmailService _emailService ) : IAuthRepository
 {
     public async Task<Response<string>> RegisterPassenger(RegisterPassengerDto dto)
     {
@@ -154,6 +156,14 @@ public class AuthRepository(
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
+            try
+            {
+                await _emailService.SendWelcomeEmail(email);
+            }
+            catch (Exception)
+            {
+                // Email sending failed, but registration was successful.
+            }
 
             return new Response<string>
             {

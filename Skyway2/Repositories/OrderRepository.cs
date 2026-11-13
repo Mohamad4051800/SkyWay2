@@ -3,10 +3,11 @@ using Skyway2.Common;
 using Skyway2.Dtos;
 using Skyway2.Entities;
 using Skyway2.InterFaces;
+using Skyway2.Services;
 
 namespace Skyway2.Repositories;
 
-public class OrderRepository(AppDbContext _order) : IOrderRepository
+public class OrderRepository(AppDbContext _order,IEmailService _emailService) : IOrderRepository
 {
     public async Task<Response<int>> CreateOrder(string userId, CreateOrderDto orderDto)    
     {
@@ -90,6 +91,11 @@ public class OrderRepository(AppDbContext _order) : IOrderRepository
 
             var order = await _order.Orders
                 .Include(o => o.Flight)
+                .ThenInclude(f => f.DepartureCity)
+                .Include(o => o.Flight)
+                .ThenInclude(f => f.DestinationCity)
+                .Include(o => o.Passenger)
+                .ThenInclude(p => p.ApplicationUser)
                 .Include(o => o.Ticket)
                 .FirstOrDefaultAsync(o => o.OrderId == dto.OrderId);
 
@@ -124,6 +130,27 @@ public class OrderRepository(AppDbContext _order) : IOrderRepository
             await _order.SaveChangesAsync();
 
             await transaction.CommitAsync();
+            try
+            {
+                var ticketDto = new TicketDto
+                {
+                    TicketId = ticket.TicketId,
+                    FlightCode = order.Flight.FlightCode,
+                    Date = order.Flight.DateAndTimeOfFlight,
+                    Price = order.Flight.Price,
+                    DepartureCity = order.Flight.DepartureCity.CityName,
+                    DestinationCity = order.Flight.DestinationCity.CityName
+                };
+
+                await _emailService.SendTicketEmail(
+                    order.Passenger.ApplicationUser.Email!,
+                    ticketDto);
+            }
+            catch (Exception)
+            {
+                // Ticket was created successfully,
+                // but email sending failed.
+            }
 
             response.payload = true;
             response.statusCode = 200;

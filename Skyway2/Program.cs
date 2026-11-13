@@ -10,6 +10,8 @@ using Skyway2.Entities;
 using Skyway2.InterFaces;
 using Skyway2.Repositories;
 using Skyway2.Seeders;
+using Skyway2.Services;
+using Skyway2.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,7 +46,9 @@ builder.Services.AddSingleton(x =>
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("ConnectionString")));
-
+//Email Service
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection("EmailSettings"));
 // Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
@@ -80,6 +84,7 @@ builder.Services.AddScoped<ITicketRepository, TicketRepository>();
 builder.Services.AddScoped<IPassengerRepository, PassengerRepository>();
 builder.Services.AddScoped<IFlightRepository, FlightRepository>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 var app = builder.Build();
 await AdminSeeder.SeedAdmin(app.Services);
