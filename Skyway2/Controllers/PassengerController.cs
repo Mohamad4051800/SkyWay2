@@ -8,12 +8,12 @@ namespace Skyway2.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Passenger")]
 public class PassengerController(
     IPassengerRepository passengerRepository,
     ITicketRepository _ticketRepository) : ControllerBase
 {
     [HttpGet("MyProfile")]
+    [Authorize(Roles = "Passenger")]
     public async Task<IActionResult> GetMyProfile()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -27,6 +27,7 @@ public class PassengerController(
     }
 
     [HttpPut("MyProfile")]
+    [Authorize(Roles = "Passenger")]
     public async Task<IActionResult> UpdateMyProfile(
         UpdatePassengerDto passengerDto)
     {
@@ -41,6 +42,7 @@ public class PassengerController(
         return StatusCode(result.statusCode, result);
     }
     [HttpGet("MyTickets")]
+    [Authorize(Roles = "Passenger")]
     public async Task<IActionResult> GetMyTickets()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -51,5 +53,22 @@ public class PassengerController(
         var result = await _ticketRepository.GetPassengerTickets(userId);
 
         return StatusCode(result.statusCode, result);
+    }
+    [HttpDelete("{PassengerId}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DeletePassenger(int PassengerId)
+    {
+        var response = await passengerRepository.DeletePassenger(PassengerId);
+        return StatusCode(response.statusCode, response);
+    }
+    [HttpDelete("DeleteMyAccount")]
+    [Authorize(Roles = "Passenger")]
+    public async Task<IActionResult> DeleteMyAccount()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var response = await passengerRepository.DeleteMyAccount(userId!);
+
+        return StatusCode(response.statusCode, response);
     }
 }

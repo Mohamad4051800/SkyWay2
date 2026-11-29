@@ -58,4 +58,11 @@ public class OrderController(IOrderRepository _order) : ControllerBase
         var response = await _order.GetMyOrders(userId);
         return StatusCode(response.statusCode, response);
     }
+    [HttpPut("{orderId}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> CancelOrder(int orderId)
+    {
+        var response = await _order.CancelOrder(orderId);
+        return StatusCode(response.statusCode, response);
+    }
 }

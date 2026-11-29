@@ -7,80 +7,125 @@ using Skyway2.Services;
 
 namespace Skyway2.Repositories;
 
-public class OrderRepository(AppDbContext _order,IEmailService _emailService) : IOrderRepository
+public class OrderRepository(AppDbContext _order, IEmailService _emailService, ITelegramService _telegramservice)
+    : IOrderRepository
 {
-    public async Task<Response<int>> CreateOrder(string userId, CreateOrderDto orderDto)    
-    {
-        var response = new Response<int>();
-        response.payload = 0;
+    
+public async Task<Response<int>> CreateOrder(string userId, CreateOrderDto orderDto)
+{
+    var response = new Response<int>();
+    response.payload = 0;
 
+    try
+    {
+        var passenger = await _order.Passengers
+            .Include(p => p.ApplicationUser)
+            .FirstOrDefaultAsync(p => p.ApplicationUserId == userId);
+
+        if (passenger == null)
+        {
+            response.statusCode = 404;
+            response.message = "مسافر یافت نشد";
+            response.devMessage = "Passenger not found";
+            response.messageLevel = MessageLevel.Admin;
+            return response;
+        }
+
+        var flight = await _order.Flights
+            .Include(f => f.DepartureCity)
+            .Include(f => f.DestinationCity)
+            .FirstOrDefaultAsync(f => f.FlightId == orderDto.FlightId);
+
+        if (flight == null)
+        {
+            response.statusCode = 404;
+            response.message = "پرواز یافت نشد";
+            response.devMessage = "Flight not found";
+            response.messageLevel = MessageLevel.Admin;
+            return response;
+        }
+
+        var orderExists = await _order.Orders
+            .AnyAsync(o =>
+                o.PassengerId == passenger.PassengerId &&
+                o.FlightId == orderDto.FlightId &&
+                !o.IsCancelled);
+
+        if (orderExists)
+        {
+            response.statusCode = 409;
+            response.message = "شما قبلاً برای این پرواز سفارش ثبت کرده‌اید";
+            response.devMessage = "Active order already exists";
+            response.messageLevel = MessageLevel.Admin;
+            return response;
+        }
+
+        var order = new Order
+        {
+            PassengerId = passenger.PassengerId,
+            FlightId = orderDto.FlightId,
+            IsPaid = false,
+            IsCancelled = false
+        };
+
+        await _order.Orders.AddAsync(order);
+        await _order.SaveChangesAsync();
+
+        var message = $"""
+            🛫 سفارش جدید در SkyWay ثبت شد!
+
+            🆔 شماره سفارش: {order.OrderId}
+
+            👤 نام مسافر: {passenger.ApplicationUser.FirstName} {passenger.ApplicationUser.LastName}
+
+            📧 ایمیل: {passenger.ApplicationUser.Email}
+
+            📱 شماره تماس: {passenger.ApplicationUser.PhoneNumber}
+
+            ✈️ کد پرواز: {flight.FlightCode}
+
+            🛫 مبدأ: {flight.DepartureCity.CityName}
+
+            🛬 مقصد: {flight.DestinationCity.CityName}
+
+            📅 تاریخ پرواز: {flight.DateAndTimeOfFlight}
+
+            💰 قیمت: {flight.Price:N0}
+
+            💳 وضعیت پرداخت: پرداخت نشده
+            """;
+
+        // Telegram Notification
         try
         {
-            var passenger = await _order.Passengers
-                .FirstOrDefaultAsync(p => p.ApplicationUserId == userId);
-
-            if (passenger == null)
-            {
-                response.statusCode = 404;
-                response.message = "مسافر یافت نشد";
-                response.devMessage = "Passenger not found";
-                response.messageLevel = MessageLevel.Admin;
-                return response;
-            }
-
-            var flightExists = await _order.Flights
-                .AnyAsync(f => f.FlightId == orderDto.FlightId);
-
-            if (!flightExists)
-            {
-                response.statusCode = 404;
-                response.message = "پرواز یافت نشد";
-                response.devMessage = "Flight not found";
-                response.messageLevel = MessageLevel.Admin;
-                return response;
-            }
-            var orderExists = await _order.Orders
-                .AnyAsync(o =>
-                    o.PassengerId == passenger.PassengerId &&
-                    o.FlightId == orderDto.FlightId);
-
-            if (orderExists)
-            {
-                response.statusCode = 409;
-                response.message = "شما قبلاً برای این پرواز سفارش ثبت کرده‌اید";
-                response.devMessage = "Order already exists for this passenger and flight";
-                response.messageLevel = MessageLevel.Admin;
-                return response;
-            }
-
-            var order = new Order
-            {
-                PassengerId = passenger.PassengerId,
-                FlightId = orderDto.FlightId,
-                IsPaid = false
-            };
-            await _order.Orders.AddAsync(order);
-            await _order.SaveChangesAsync();
-
-            response.payload = order.OrderId;
-            response.statusCode = 201;
-            response.message = "سفارش با موفقیت ایجاد شد";
-            response.devMessage = $"Order with id {order.OrderId} created successfully";
-            response.title = "Create Order Success";
-            response.messageLevel = MessageLevel.Admin;
+            await _telegramservice.SendMessage(message);
         }
         catch (Exception ex)
         {
-            response.statusCode = 500;
-            response.message = "خطا در ایجاد سفارش";
-            response.devMessage = ex.Message;
-            response.messageLevel = MessageLevel.Admin;
+            Console.WriteLine("Telegram Notification Error:");
+            Console.WriteLine(ex);
         }
 
-        return response;
+        response.payload = order.OrderId;
+        response.statusCode = 201;
+        response.message = "سفارش با موفقیت ایجاد شد";
+        response.devMessage = $"Order with id {order.OrderId} created successfully";
+        response.title = "Create Order Success";
+        response.messageLevel = MessageLevel.Admin;
+    }
+    catch (Exception ex)
+    {
+        response.statusCode = 500;
+        response.message = "خطا در ایجاد سفارش";
+        response.devMessage = ex.Message;
+        response.messageLevel = MessageLevel.Admin;
     }
 
-    public async Task<Response<bool>> ConfirmOrderPayment(ConfirmOrderPaymentDto dto)
+    return response;
+}
+
+
+public async Task<Response<bool>> ConfirmOrderPayment(ConfirmOrderPaymentDto dto)
     {
         var response = new Response<bool>();
         response.payload = false;
@@ -146,10 +191,10 @@ public class OrderRepository(AppDbContext _order,IEmailService _emailService) : 
                     order.Passenger.ApplicationUser.Email!,
                     ticketDto);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Ticket was created successfully,
-                // but email sending failed.
+                Console.WriteLine("Ticket Email Error:");
+                Console.WriteLine(ex.ToString());
             }
 
             response.payload = true;
@@ -186,7 +231,9 @@ public class OrderRepository(AppDbContext _order,IEmailService _emailService) : 
                     Date = o.Flight.DateAndTimeOfFlight,
                     Price = o.Flight.Price,
                     DepartureCity = o.Flight.DepartureCity.CityName,
-                    DestinationCity = o.Flight.DestinationCity.CityName
+                    DestinationCity = o.Flight.DestinationCity.CityName,
+                    IsCancelled = o.IsCancelled
+                    
                 })
                 .ToListAsync();
 
@@ -221,7 +268,8 @@ public class OrderRepository(AppDbContext _order,IEmailService _emailService) : 
                     Date = o.Flight.DateAndTimeOfFlight,
                     Price = o.Flight.Price,
                     DepartureCity = o.Flight.DepartureCity.CityName,
-                    DestinationCity = o.Flight.DestinationCity.CityName
+                    DestinationCity = o.Flight.DestinationCity.CityName,
+                    IsCancelled = o.IsCancelled
                 })
                 .FirstOrDefaultAsync();
 
@@ -260,6 +308,7 @@ public class OrderRepository(AppDbContext _order,IEmailService _emailService) : 
                     PassengerId = o.PassengerId,
                     FlightId = o.FlightId,
                     IsPaid = o.IsPaid,
+                    IsCancelled = o.IsCancelled,
                     FlightCode = o.Flight.FlightCode,
                     Date = o.Flight.DateAndTimeOfFlight,
                     Price = o.Flight.Price,
@@ -277,6 +326,55 @@ public class OrderRepository(AppDbContext _order,IEmailService _emailService) : 
             response.statusCode = 500;
             response.message = "خطا در دریافت سفارش‌ها";
             response.devMessage = ex.Message;
+        }
+
+        return response;
+    }
+    // Cancel Order
+    public async Task<Response<bool>> CancelOrder(int orderId)
+    {
+        var response = new Response<bool>
+        {
+            payload = false
+        };
+
+        try
+        {
+            var order = await _order.Orders
+                .FirstOrDefaultAsync(o => o.OrderId == orderId);
+
+            if (order == null)
+            {
+                response.statusCode = 404;
+                response.message = "سفارش یافت نشد";
+                response.messageLevel = MessageLevel.Admin;
+                return response;
+            }
+
+            if (order.IsCancelled)
+            {
+                response.statusCode = 400;
+                response.message = "این سفارش قبلاً لغو شده است";
+                response.messageLevel = MessageLevel.Admin;
+                return response;
+            }
+
+            order.IsCancelled = true;
+
+            await _order.SaveChangesAsync();
+
+            response.payload = true;
+            response.statusCode = 200;
+            response.message = "سفارش با موفقیت لغو شد";
+            response.title = "Cancel Order";
+            response.messageLevel = MessageLevel.Admin;
+        }
+        catch (Exception ex)
+        {
+            response.statusCode = 500;
+            response.message = "خطا در لغو سفارش";
+            response.devMessage = ex.Message;
+            response.messageLevel = MessageLevel.Admin;
         }
 
         return response;

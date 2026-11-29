@@ -365,4 +365,23 @@ public async Task<Response<bool>> UpdateMyProfile(
 
     return response;
 }
+// Delete My Account
+public async Task<Response<bool>> DeleteMyAccount(string userId)
+{
+    var passenger = await _passenger.Passengers
+        .FirstOrDefaultAsync(p => p.ApplicationUserId == userId);
+
+    if (passenger == null)
+    {
+        return new Response<bool>
+        {
+            payload = false,
+            statusCode = 404,
+            message = "اطلاعات مسافر یافت نشد",
+            messageLevel = MessageLevel.Admin
+        };
+    }
+
+    return await DeletePassenger(passenger.PassengerId);
+}
 }

@@ -12,4 +12,6 @@ public class OrderDto
     public decimal Price { get; set; }
     public string DepartureCity { get; set; }
     public string DestinationCity { get; set; }
+    public bool IsCancelled { get; set; } = false;
+
 }

@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("71d34c0d-7414-4837-831f-6b4d3ba2c5fe")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("Skyway2")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+886ff085e40ae2a3924d19d3efd475f7cee0e834")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+361956c9877f3c9caa3b93ab95aed372ea122c0f")]
 [assembly: System.Reflection.AssemblyProductAttribute("Skyway2")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Skyway2")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

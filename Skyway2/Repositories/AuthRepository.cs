@@ -239,6 +239,17 @@ public class AuthRepository(
 
             var tokenString = new JwtSecurityTokenHandler()
                 .WriteToken(token);
+            try
+            {
+                await _emailService.SendLoginNotification(
+                    email,
+                    user.FirstName ?? "کاربر"
+                );
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Login Email Error: {ex}");
+            }
 
             return new Response<string>
             {

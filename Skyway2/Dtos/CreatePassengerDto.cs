@@ -1,12 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace Skyway2.Dtos;
+﻿namespace Skyway2.Dtos;
 
 public class CreatePassengerDto
 {
-    [Required]
+    public string FirstName { get; set; } = null!;
+    public string LastName { get; set; } = null!;
+    public string Email { get; set; } = null!;
+    public string PhoneNumber { get; set; } = null!;
+    public string Password { get; set; } = null!;
     public DateOnly DateOfBirth { get; set; }
-
-    [Required]
-    public string NationalCode { get; set; }
+    public string NationalCode { get; set; } = null!;
 }

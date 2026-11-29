@@ -190,11 +190,13 @@ public class FlightRepository(AppDbContext _flight) : IFlightRepository
 
         try
         {
+            Console.WriteLine($"Search Text: [{searchText}]");
             var flights = await _flight.Flights
                 .Include(f => f.DepartureCity)
                 .Include(f => f.DestinationCity)
                 .Where(f => f.DepartureCity.CityName.Contains(searchText))
                 .ToListAsync();
+            Console.WriteLine($"Flights Count: {flights.Count}");
 
             if (!flights.Any())
             {
@@ -232,11 +234,13 @@ public class FlightRepository(AppDbContext _flight) : IFlightRepository
 
         try
         {
+            Console.WriteLine($"Search Text: [{searchText}]");
             var flights = await _flight.Flights
                 .Include(f => f.DepartureCity)
                 .Include(f => f.DestinationCity)
                 .Where(f => f.DestinationCity.CityName.Contains(searchText))
                 .ToListAsync();
+            Console.WriteLine($"Flights Count: {flights.Count}");
 
             if (!flights.Any())
             {

@@ -8,6 +8,7 @@ public interface IPassengerRepository
 {
     public Task<Response<List<PassengerDto>>>GetPassengersAsync();
     public Task<Response<List<PassengerDto>>>GetPassengersById(int PassengerId);
+    public Task<Response<bool>> DeleteMyAccount(string userId);
    // public Task<Response<int>>CreatePassenger(CreatePassengerDto passengerDto);
     public Task<Response<bool>> UpdatePassenger(int PassengerId, UpdatePassengerDto  passengerDto);
     public Task<Response<bool>> DeletePassenger(int PassengerId);

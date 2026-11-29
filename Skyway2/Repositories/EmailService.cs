@@ -1,4 +1,5 @@
-﻿using MailKit.Net.Smtp;
+﻿using System.Globalization;
+using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
 using MimeKit;
@@ -44,7 +45,7 @@ public class EmailService(IOptions<EmailSettings> options) : IEmailService
         var body = """
                    <h2>WelCome To SkyWay AirLine</h2>
                    <p>We are So Happy to being Choosen By you!</p>
-                   <p>We Hope that you havw a nice experience with us!</p>
+                   <p>We Hope that you have a nice experience with us!</p>
                    """;
 
         await SendEmail(email, "Welcome to SkyWay!", body);
@@ -62,5 +63,28 @@ public class EmailService(IOptions<EmailSettings> options) : IEmailService
                     """;
 
         await SendEmail(email, "بلیت پرواز شما - SkyWay", body);
+    }
+
+    public async Task SendLoginNotification(string email, string firstName)
+    {
+        var now = DateTime.Now;
+        var persianCalendar = new PersianCalendar();
+
+        var date = $"{persianCalendar.GetYear(now):0000}/" +
+                   $"{persianCalendar.GetMonth(now):00}/" +
+                   $"{persianCalendar.GetDayOfMonth(now):00}";
+
+        var time = now.ToString("HH:mm:ss");
+
+        var body = $"""
+                    <div style="font-family:Tahoma; direction:rtl; text-align:center;">
+                        <h1>SkyWay</h1>
+                        <h2>{firstName} عزیز، خوش آمدید.</h2>
+                        <p>ساعت ورود: {time}</p>
+                        <p>تاریخ ورود: {date}</p>
+                    </div>
+                    """;
+
+        await SendEmail(email, "ورود موفق به حساب کاربری - SkyWay", body);
     }
 }

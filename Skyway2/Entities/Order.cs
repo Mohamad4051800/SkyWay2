@@ -13,4 +13,5 @@ public class Order
     public bool IsPaid { get; set; } = false;
 
     public virtual Ticket? Ticket { get; set; }
+    public bool IsCancelled { get; set; } = false;
 }

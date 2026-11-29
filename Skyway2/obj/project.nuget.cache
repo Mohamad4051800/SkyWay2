@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "5ccw4VbW4Y4=",
+  "dgSpecHash": "XcBCt0NfDcg=",
   "success": true,
   "projectFilePath": "E:\\RiderProjects\\Skyway2\\Skyway2\\Skyway2.csproj",
   "expectedPackageFiles": [
@@ -27,7 +27,7 @@
     "C:\\Users\\MohamadHasan\\.nuget\\packages\\microsoft.entityframeworkcore.design\\10.0.14\\microsoft.entityframeworkcore.design.10.0.14.nupkg.sha512",
     "C:\\Users\\MohamadHasan\\.nuget\\packages\\microsoft.entityframeworkcore.relational\\10.0.14\\microsoft.entityframeworkcore.relational.10.0.14.nupkg.sha512",
     "C:\\Users\\MohamadHasan\\.nuget\\packages\\microsoft.entityframeworkcore.sqlserver\\10.0.14\\microsoft.entityframeworkcore.sqlserver.10.0.14.nupkg.sha512",
-    "C:\\Users\\MohamadHasan\\.nuget\\packages\\microsoft.entityframeworkcore.tools\\10.0.14\\microsoft.entityframeworkcore.tools.10.0.14.nupkg.sha512",
+    "C:\\Users\\MohamadHasan\\.nuget\\packages\\microsoft.entityframeworkcore.tools\\11.0.0\\microsoft.entityframeworkcore.tools.11.0.0.nupkg.sha512",
     "C:\\Users\\MohamadHasan\\.nuget\\packages\\microsoft.extensions.apidescription.server\\10.0.0\\microsoft.extensions.apidescription.server.10.0.0.nupkg.sha512",
     "C:\\Users\\MohamadHasan\\.nuget\\packages\\microsoft.extensions.dependencymodel\\10.0.14\\microsoft.extensions.dependencymodel.10.0.14.nupkg.sha512",
     "C:\\Users\\MohamadHasan\\.nuget\\packages\\microsoft.identity.client\\4.84.2\\microsoft.identity.client.4.84.2.nupkg.sha512",
